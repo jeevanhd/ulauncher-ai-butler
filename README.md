@@ -59,7 +59,14 @@ for registry and `daemon/dispatcher/actions/` for handlers.
 
 ## Launching
 
+For normal loading
+
 ```bash
 uv run uvicorn daemon.main:app --host 127.0.0.1 --port 8420
 ```
-why
+
+For dev
+
+```bash
+uv run uvicorn daemon.main:app --host 127.0.0.1 --port 8420 --reload
+```
