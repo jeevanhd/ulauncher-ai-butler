@@ -6,3 +6,4 @@ daemon/weights/
 daemon/.venv/
 *.log
 daemon/checkpoints/
+*.patch
