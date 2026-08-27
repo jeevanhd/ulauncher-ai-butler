@@ -56,3 +56,10 @@ Restart Ulauncher. Type `bt <your query>` to use.
 
 Early scaffold. Tools implemented: none yet (stubs only). See `daemon/daemon/tools.json`
 for registry and `daemon/dispatcher/actions/` for handlers.
+
+## Launching
+
+```bash
+uv run uvicorn daemon.main:app --host 127.0.0.1 --port 8420
+```
+why

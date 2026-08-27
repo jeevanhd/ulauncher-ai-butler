@@ -1,7 +1,7 @@
 [
   {
     "name": "no_match",
-    "description": "Use for anything unrelated to sorting files or reminders",
+    "description": "Use as default if no tools match",
     "parameters": {}
   },
   {
