@@ -78,6 +78,7 @@ class ItemEnterEventListener(EventListener):
             description = "Check systemd service: systemctl --user status ai-butler"
 
         notify(result_text, description)
+        print(result_text, description)
 
         return RenderResultListAction(
             [
