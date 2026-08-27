@@ -1,0 +1,59 @@
+--- daemon/dispatcher/actions/reminder.py
++++ daemon/dispatcher/actions/reminder.py
+@@ -2,15 +2,32 @@
+ import uuid
+ 
+ 
+-def run(text: str, minutes) -> dict:
+-    # model sometimes returns minutes as string despite schema saying integer
+-    try:
+-        minutes = int(minutes)
+-    except (TypeError, ValueError):
+-        return {"summary": "Bad reminder time", "detail": f"got minutes={minutes!r}"}
+-
+-    if minutes <= 0:
+-        return {"summary": "Reminder time must be positive", "detail": ""}
++def run(text: str, minutes, seconds=None) -> dict:
++    """
++    seconds: optional exact-precision override. Model's schema only knows
++    integer minutes, so exact sub-minute requests (e.g. "45 sec") get
++    detected upstream in main.py before the model ever sees them, and
++    passed here to bypass the minutes floor entirely.
++    """
++    if seconds is not None:
++        try:
++            seconds = int(seconds)
++        except (TypeError, ValueError):
++            return {"summary": "Bad reminder time", "detail": f"got seconds={seconds!r}"}
++        if seconds <= 0:
++            return {"summary": "Reminder time must be positive", "detail": ""}
++        on_active = f"{seconds}s"
++        display = f"{seconds}s"
++    else:
++        # model sometimes returns minutes as string despite schema saying integer
++        try:
++            minutes = int(minutes)
++        except (TypeError, ValueError):
++            return {"summary": "Bad reminder time", "detail": f"got minutes={minutes!r}"}
++        if minutes <= 0:
++            return {"summary": "Reminder time must be positive", "detail": ""}
++        on_active = f"{minutes}m"
++        display = f"{minutes}m"
+ 
+     unit_name = f"ai-butler-reminder-{uuid.uuid4().hex[:8]}"
+ 
+@@ -19,7 +36,7 @@
+         "systemd-run",
+         "--user",
+         f"--unit={unit_name}",
+-        f"--on-active={minutes}m",
++        f"--on-active={on_active}",
+         "--",
+         "notify-send",
+         "-a", "AI Butler",
+@@ -36,4 +53,4 @@
+     except subprocess.TimeoutExpired:
+         return {"summary": "Timed out scheduling reminder", "detail": ""}
+ 
+-    return {"summary": f"Reminder set for {minutes}m", "detail": text}
++    return {"summary": f"Reminder set for {display}", "detail": text}
